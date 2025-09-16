@@ -25,8 +25,8 @@ for (let i = 1; i <= 20; i++) {
 }
 
 function generateVCF(fileName, rawText) {
-  const namaAdmin = document.getElementById("namaAdmin").value.trim();
-  const namaNavy = document.getElementById("namaNavy").value.trim();
+  const namaAdmin = document.getElementById("namaAdmin").value.trim() || "ADMIN";
+  const namaNavy = document.getElementById("namaNavy").value.trim() || "NAVY";
 
   const tambahanAdmin = document.getElementById("extraAdmin").value.trim().split('\n').filter(Boolean);
   const tambahanNavy = document.getElementById("extraNavy").value.trim().split('\n').filter(Boolean);
@@ -40,12 +40,16 @@ function generateVCF(fileName, rawText) {
   let foundAdmin = false;
 
   lines.forEach(l => {
-    // Kalau kosong / bukan angka
+    if (!l) {
+      // baris kosong jadi pemisah
+      if (foundAdmin) switchToNavy = true;
+      return;
+    }
+
     if (!/^\+?\d+$/.test(l)) {
-      if (foundAdmin) {
-        switchToNavy = true; // setelah admin ketemu → sisanya navy
-      }
-      return; // skip baris ini
+      // baris berisi huruf / simbol jadi pemisah
+      if (foundAdmin) switchToNavy = true;
+      return;
     }
 
     // Normalisasi nomor
@@ -95,6 +99,7 @@ function generateVCF(fileName, rawText) {
     }
   });
 
+  // Buat isi file .vcf
   let vcfContent = contacts
     .map(c => `BEGIN:VCARD\nVERSION:3.0\nFN:${c.name}\nTEL;TYPE=CELL:${c.phone}\nEND:VCARD`)
     .join('\n');
